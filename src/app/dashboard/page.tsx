@@ -9,6 +9,7 @@ import toast from 'react-hot-toast'
 import { BottomNav } from '@/components/BottomNav'
 import { HomeFocus, type HomeMatchSummary } from '@/components/home/HomeFocus'
 import { HomeHeader } from '@/components/home/HomeHeader'
+import { TeamPickerSheet } from '@/components/home/TeamPickerSheet'
 import { NotificationBadge } from '@/components/NotificationBadge'
 import { PullToRefresh } from '@/components/PullToRefresh'
 import { DashboardSkeleton } from '@/components/Skeleton'
@@ -51,15 +52,11 @@ export default function DashboardPage() {
       primeTeamCache(data.userId, data.selectedTeam)
     }
   }, [data.userId, data.selectedTeam, data.teams.length])
-  useEffect(() => {
-    document.body.style.overflow = showTeamPicker ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [showTeamPicker])
-
   const handleSelectTeam = async (team: TeamWithRole) => {
+    setShowTeamPicker(false)
+    if (data.selectedTeam?.id === team.id && !showCreateTeam) return
     localStorage.setItem('selectedTeamId', team.id)
     if (data.userId) primeTeamCache(data.userId, team)
-    setShowTeamPicker(false)
     await data.selectTeam(team.id)
   }
 
@@ -138,8 +135,15 @@ export default function DashboardPage() {
 
   return (
     <div className="light app-shell pb-nav">
-      {showTeamPicker && <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-5 pt-[calc(env(safe-area-inset-top)+56px)]" role="presentation" onClick={() => setShowTeamPicker(false)}><div role="dialog" aria-modal="true" aria-labelledby="team-picker-title" className="flex max-h-[70dvh] w-full max-w-md flex-col rounded-2xl border border-[color:var(--line)] bg-[color:var(--card)] p-5" onClick={event => event.stopPropagation()}><h2 id="team-picker-title" className="mb-3 font-black">{t.selectTeam}</h2><div className="mb-4 flex-1 space-y-2 overflow-y-auto">{teams.map(team => <button key={team.id} onClick={() => handleSelectTeam(team)} className="w-full rounded-xl bg-[color:var(--card2)] p-4 text-left font-bold">{team.name}</button>)}</div><button onClick={() => setShowTeamPicker(false)} className="rounded-xl bg-[color:var(--navy)] py-3 font-black text-[color:var(--accent)]">{t.close}</button></div></div>}
-      <HomeHeader teamName={selectedTeam.name} displayName={displayName || '?'} teamPickerLabel={t.selectTeam} profileLabel={t.myProfile} notification={<NotificationBadge />} onSelectTeam={() => setShowTeamPicker(true)} />
+      {showTeamPicker && <TeamPickerSheet
+        title={t.selectTeam}
+        closeLabel={t.close}
+        selectedId={selectedTeam.id}
+        teams={teams.map(team => ({ id: team.id, name: team.name, roleLabel: team.role === 'coach' ? t.coach : team.role === 'parent' ? t.parentLabel : t.member }))}
+        onClose={() => setShowTeamPicker(false)}
+        onSelect={id => { const team = teams.find(item => item.id === id); if (team) void handleSelectTeam(team) }}
+      />}
+      <HomeHeader teamName={selectedTeam.name} displayName={displayName || '?'} teamPickerLabel={t.selectTeam} profileLabel={t.myProfile} notification={<NotificationBadge />} onSelectTeam={() => setShowTeamPicker(true)} teamPickerOpen={showTeamPicker} />
       <PullToRefresh onRefresh={data.refresh}><main className="mx-auto max-w-md px-5 pb-8 pt-1">
         {pendingCount > 0 && <Link href="/team/members" className="mb-4 flex items-center justify-between rounded-xl bg-[color:var(--chip)] p-3 text-sm font-bold"><span>{t.pendingJoinBadge.replace('{n}', String(pendingCount))}</span><span>{t.checkNow}</span></Link>}
         <HomeFocus upcoming={nextMatch ? { id: nextMatch.id, opponent: nextMatch.opponent, date: formatDate(nextMatch.match_date, locale), location: nextMatch.location } : null} upcomingLabel={t.nextMatch} seasonLine={t.homeSeasonSummary.replace('{n}', String(played.length)).replace('{rate}', String(winRate ?? '–'))} latestLabel={t.lastMatch} opponentLabel={t.opponentShort} match={latestMatch} canCreateMatch={canEditMatches} newMatchLabel={t.newMatchRecord} allMatchesLabel={t.viewAll} teamOperationsLabel={t.homeTeamOperationsLabel} teamOperationsDescription={t.homeTeamOperationsDescription} noMatchesLabel={t.noMatches} noUpcomingLabel={t.homeNoUpcoming} emptyDescription={t.homeEmptyDescription} />
