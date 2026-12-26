@@ -198,6 +198,11 @@ input, textarea, [contenteditable] {
 .sn-pitch-player > span { max-width: 74px; padding: 1px 4px; background: var(--pitch); font-size: 12px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sn-sheet-backdrop { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .72); display: flex; align-items: flex-end; justify-content: center; }
 .sn-sheet { width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; border-radius: 20px 20px 0 0; background: var(--card); padding: 20px 24px calc(24px + env(safe-area-inset-bottom)); }
+.sn-sheet-backdrop--responsive .sn-sheet { overscroll-behavior: contain; }
+@media (min-width: 768px) {
+  .sn-sheet-backdrop--responsive { align-items: center; padding: 24px; }
+  .sn-sheet-backdrop--responsive .sn-sheet { max-height: min(88dvh, 640px); border-radius: 20px; padding-bottom: 24px; border: 1px solid var(--line-strong); }
+}
 .sn-preview-layout { max-width: 1200px; margin: auto; padding: 64px 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: clamp(32px, 5vw, 80px); align-items: start; }
 .sn-preview-phone { position: relative; min-height: 800px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); }
 .sn-preview-phone > main { min-width: 0; padding: 20px 20px 30px; }

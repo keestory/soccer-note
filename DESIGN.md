@@ -26,6 +26,7 @@ The root owns the dark tokens. Legacy `.light` wrappers inherit them and no long
 
 ## Shared components
 - HomeHeader: dashboard and deterministic QA share the same wrapping team title, notification shell, profile action, spacing and safe-area handling. The QA fixture has no team-switch handler.
+- TeamPickerSheet: Home team selection uses a bottom sheet on mobile and a centered, bounded dialog on wide screens. Show the selected team using a Volt border and check mark, along with the existing localized role label. Rows support wrapping and at least 64px touch targets; the shared Sheet owns keyboard focus, dismissal and scroll locking. No membership or authorization changes.
 - HomeFocus: the home explains the current state first. An upcoming match becomes the primary surface; without one, a concise no-upcoming message precedes the latest result. The latest result keeps real quarter scores and becomes compact only when an upcoming match is present. Localized View all sits beside the latest-result heading; one compact 64px team-management row remains below the single primary action. Never fabricate missing quarter scores. Two-digit scores get a separate row; long opponents wrap. Win/draw/loss retain localized text plus semantic color.
 - BottomNav: Home / Matches / Ranking / Team, near-black surface, volt selected state, aria-current.
 - PlayerFields: persistent name/number labels, numeric keyboard, optional number and age, explicit primary-position selection.

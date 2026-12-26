@@ -32,6 +32,7 @@ The deployed Capacitor shell displays this web navigation. The separate Expo sou
 - Home explicitly states when no upcoming match is scheduled. When one exists, it is visually primary and the latest result becomes secondary.
 - Pull to refresh remains available on data-heavy Home and Matches screens.
 - Switching teams updates the shared store and cached permission resolution before rendering team data.
+- Home team selection opens a responsive shared Sheet. The selected team is indicated by a check mark and an accessible pressed state; roles distinguish coaches, members and parents. Opening focuses the current team. Escape, the close button and backdrop dismiss without selecting; choosing a different team invokes the existing switching flow. Selecting the current team simply dismisses the picker.
 
 ## Acceptance criteria
 
